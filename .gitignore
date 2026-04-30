@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build artifacts
+dist/
+build/
+.next/
+.turbo/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+contracts/.gas-snapshot
+
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Coverage
+coverage/
+*.lcov
+
+# OS
+Thumbs.db
+
+# Claude / agent state — keep local
+.claude/
+
+# Typeshare codegen output is committed (downstream consumers depend on it),
+# so we DO NOT ignore packages/shared-types/generated/.

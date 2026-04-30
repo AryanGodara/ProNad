@@ -1,0 +1,31 @@
+# Normalize line endings to LF on commit, regardless of OS
+* text=auto eol=lf
+
+# Force LF on shell + config files
+*.sh        text eol=lf
+*.toml      text eol=lf
+*.json      text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.md        text eol=lf
+
+# Source files
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.js        text eol=lf
+*.jsx       text eol=lf
+*.rs        text eol=lf
+*.sol       text eol=lf
+*.css       text eol=lf
+
+# Lockfiles — keep as-is; Bun's lockfile is binary-ish, others are text
+bun.lock              text eol=lf -diff
+package-lock.json     text eol=lf -diff
+Cargo.lock            text eol=lf -diff
+
+# Generated artifacts — collapse in PR diffs to reduce noise
+*.svg                 binary
+contracts/out/**      linguist-generated=true
+contracts/cache/**    linguist-generated=true
+services/quoter/target/** linguist-generated=true
+apps/web/.next/**     linguist-generated=true
