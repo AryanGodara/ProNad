@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel superseded runs on the same PR
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contracts (forge)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: forge --version
+        run: forge --version
+
+      - name: Install lib deps
+        run: forge install --no-git OpenZeppelin/openzeppelin-contracts@v5.1.0 Vectorized/solady@v0.1.20 || true
+
+      - name: Build
+        run: forge build --sizes
+
+      - name: Test (with heavier fuzz than dev)
+        run: forge test -vvv --fuzz-runs 1024
+        env:
+          FOUNDRY_PROFILE: ci
+
+  quoter:
+    name: Quoter (cargo)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/quoter
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.85"
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry + target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: services/quoter
+
+      - name: cargo fmt
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: cargo test
+        run: cargo test --lib
+
+  web:
+    name: Frontend + packages (bun)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
+      - name: Install workspace deps
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck shared-types
+        run: bunx tsc -p packages/shared-types/tsconfig.json --noEmit
+
+      - name: Typecheck sdk-ts
+        run: bunx tsc -p packages/sdk-ts/tsconfig.json --noEmit
+
+      - name: Typecheck web
+        working-directory: apps/web
+        run: bunx tsc --noEmit
+
+      - name: Lint web
+        working-directory: apps/web
+        run: bun run lint
+
+      - name: Build web
+        working-directory: apps/web
+        run: bun run build
+        env:
+          NEXT_PUBLIC_PRIVY_APP_ID: ""
+          NEXT_PUBLIC_QUOTER_URL: "http://localhost:8080"
+          NEXT_PUBLIC_DEFAULT_CHAIN_ID: "10143"
