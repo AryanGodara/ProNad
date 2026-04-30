@@ -1,0 +1,30 @@
+{
+  "name": "pronad",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Proactive market-maker liquidity primitive for Monad — RFQ API + EIP-712 settlement.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules .turbo"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.7.2",
+    "@types/node": "^24.0.0",
+    "prettier": "^3.4.0"
+  },
+  "packageManager": "bun@1.3.13",
+  "engines": {
+    "bun": ">=1.3.0",
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,18 @@
+# Bun runtime + workspace configuration.
+# Docs: https://bun.sh/docs/runtime/bunfig
+
+[install]
+# Use the modern Bun lockfile (binary, faster, deterministic).
+saveTextLockfile = true
+
+# Workspaces are auto-detected from the root package.json "workspaces" field.
+# Hoist transitive deps to the root node_modules to keep installs lean.
+linker = "hoisted"
+
+[install.scopes]
+# No private scopes today; reserved for when we publish @pronad/* packages.
+
+[test]
+# Bun's test runner — used for SDK and shared-types unit tests.
+# Frontend tests still go through Next/Playwright.
+preload = []
