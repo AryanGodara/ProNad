@@ -1,0 +1,85 @@
+[package]
+name = "pronad-quoter"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "pronad_quoter"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pronad-quoter"
+path = "src/main.rs"
+
+[dependencies]
+# HTTP / WS
+axum = { version = "0.8", features = ["ws", "macros"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "timeout"] }
+hyper = "1"
+
+# Async runtime
+tokio = { version = "1.42", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+futures-util = "0.3"
+
+# Ethereum / EIP-712 / signing
+# alloy is the modern successor to ethers-rs by the same team.
+alloy = { version = "0.8", features = [
+    "providers",
+    "rpc-types-eth",
+    "signers",
+    "signer-local",
+    "sol-types",
+    "contract",
+    "transport-http",
+    "network",
+    "json-abi",
+] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Errors
+thiserror = "2"
+anyhow = "1"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Config
+config = { version = "0.15", default-features = false, features = ["toml"] }
+dotenvy = "0.15"
+
+# Time / IDs
+chrono = { version = "0.4", default-features = false, features = ["serde", "clock"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Concurrency primitives
+parking_lot = "0.12"
+dashmap = "6"
+async-trait = "0.1"
+
+# Numerics for pricing math (integer/fixed-point only — no floats on the hot path)
+# alloy already brings ruint / U256.
+
+# Codegen-driven shared types: emitted by typeshare from packages/shared-types.
+# We keep an annotated mirror in src/types.rs so the crate compiles standalone in CI.
+
+[dev-dependencies]
+tokio = { version = "1.42", features = ["macros", "rt-multi-thread", "test-util"] }
+reqwest = { version = "0.12", features = ["json"] }
+serial_test = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+opt-level = 1  # alloy + axum compile is heavy; opt-level 1 keeps debug builds usable
